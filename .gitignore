@@ -1,0 +1,4 @@
+output/
+*.deb
+/.idea
+scripts/apply-patches.sh

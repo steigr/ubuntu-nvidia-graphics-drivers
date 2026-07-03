@@ -1,0 +1,31 @@
+#!/usr/bin/env bash
+# Apply ordered kernel-compatibility patches to the NVIDIA 470 source tree.
+# Usage: apply-patches <patches-dir> <nvidia-source-dir>
+#
+# <nvidia-source-dir> must be the root of the extracted NVIDIA driver source,
+# i.e. the directory that directly contains conftest.sh.
+set -euo pipefail
+
+PATCHES_DIR="${1:?patches directory required}"
+NVIDIA_SRC="${2:?nvidia source directory required}"
+
+if [[ ! -f "$NVIDIA_SRC/conftest.sh" ]]; then
+    echo "ERROR: $NVIDIA_SRC does not look like a NVIDIA source root (no conftest.sh)" >&2
+    exit 1
+fi
+
+PATCHES=(
+@PATCHES@
+)
+
+for patch in "${PATCHES[@]}"; do
+    pfile="$PATCHES_DIR/$patch"
+    if [[ ! -f "$pfile" ]]; then
+        echo "ERROR: patch not found: $pfile" >&2
+        exit 1
+    fi
+    echo "Applying $patch ..."
+    patch -d "$NVIDIA_SRC" -p1 --no-backup-if-mismatch < "$pfile"
+done
+
+echo "All patches applied successfully."
